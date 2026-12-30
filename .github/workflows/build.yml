@@ -1,0 +1,16 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  asi:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile x86
+        shell: cmd
+        run: |
+          for /f "usebackq delims=" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do call "%%i\VC\Auxiliary\Build\vcvarsall.bat" x86
+          cl /LD /O2 /MT /EHsc ViellaBoost.cpp user32.lib /Fe:ViellaBoost.asi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ViellaBoost
+          path: ViellaBoost.asi
