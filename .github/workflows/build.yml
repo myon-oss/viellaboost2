@@ -2,14 +2,13 @@ name: build
 on: [push, workflow_dispatch]
 jobs:
   asi:
-    runs-on: windows-2022
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Install compiler
+        run: sudo apt-get update && sudo apt-get install -y g++-mingw-w64-i686
       - name: Compile x86
-        shell: cmd
-        run: |
-          for /f "usebackq delims=" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do call "%%i\VC\Auxiliary\Build\vcvarsall.bat" x86
-          cl /LD /O2 /MT /EHsc ViellaBoost.cpp user32.lib /Fe:ViellaBoost.asi
+        run: i686-w64-mingw32-g++ -shared -static -O2 -s -include cstring ViellaBoost.cpp -o ViellaBoost.asi -luser32
       - uses: actions/upload-artifact@v4
         with:
           name: ViellaBoost
